@@ -1,5 +1,3 @@
-build.yml
-Copy everything below into the file .github/workflows/build.yml
 name: Build APK
 
 on:
