@@ -57,7 +57,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            val notificationManager = ContextCompat.getSystemService(applicationContext, NotificationManager::class.java)
+            آپ درست کہہ رہے ہیں، اس سے پہلے applicationContext والا ایرر آیا تھا۔
+چونکہ ہم پہلے ہی this@MainActivity آزما چکے ہیں، اب جبکہ امپورٹس درست ہیں، براہِ راست this@MainActivity کا استعمال کریں:
+val notificationManager = ContextCompat.getSystemService(this@MainActivity, NotificationManager::class.java)
 ?.createNotificationChannel(
                 NotificationChannel("holiday_alarm", "Greece holiday alarms", NotificationManager.IMPORTANCE_HIGH)
             )
