@@ -58,7 +58,7 @@ class MainActivity : AppCompatActivity() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             ContextCompat.getSystemService(this@MainActivity, NotificationManager::class.java)
-.createNotificationChannel(
+?.createNotificationChannel(
                 NotificationChannel("holiday_alarm", "Greece holiday alarms", NotificationManager.IMPORTANCE_HIGH)
             )
         }
