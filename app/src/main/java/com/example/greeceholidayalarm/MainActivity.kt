@@ -27,6 +27,42 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         createChannel()
+        requestNotificationPermission()
+        scheduleHolidayAlarms()
+
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(36, 42, 36, 36)
+        }
+
+        layout.addView(TextView(this).apply {
+            text = "🇬🇷 Greece Holiday Alarm\n\n" +
+                    "Alarm set for 9:00 AM on the day before " +
+                    "each listed 2027 holiday.\n\n" +
+                    "Enable Android notifications for this app."
+            textSize = 20f
+        })
+
+        HolidayAlarmReceiver.holidays.forEach { holiday ->
+            layout.addView(TextView(this).apply {
+                text = "${holiday.first} — ${holiday.second}"
+                textSize = 16f
+                setPadding(0, 16, 0, 4)
+            })
+        }
+
+        layout.addView(TextView(this).apply {
+            text = "\nOpen the app once after installation " +
+                    "to schedule alarms.\n\n" +
+                    "Holiday dates are hard-coded for 2027 " +
+                    "and need yearly updates."
+            textSize = 14f
+        })
+
+        setContentView(layout)
+    }
+
+    private fun requestNotificationPermission() {
 
         if (
             Build.VERSION.SDK_INT >= 33 &&
@@ -41,44 +77,15 @@ class MainActivity : AppCompatActivity() {
                 10
             )
         }
-
-        scheduleHolidayAlarms()
-
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(36, 42, 36, 36)
-        }
-
-        layout.addView(TextView(this).apply {
-            text = "🇬🇷 Greece Holiday Alarm\n\n" +
-                    "App alarm set for 9:00 AM on the day before each listed 2027 holiday.\n\n" +
-                    "Enable Android notifications for this app."
-            textSize = 20f
-        })
-
-        HolidayAlarmReceiver.holidays.forEach { (date, name) ->
-            layout.addView(TextView(this).apply {
-                text = "$date — $name"
-                textSize = 16f
-                setPadding(0, 16, 0, 4)
-            })
-        }
-
-        layout.addView(TextView(this).apply {
-            text = "\nOpen the app once after installation to schedule alarms. " +
-                    "Android may defer alarms slightly to save battery. " +
-                    "Holiday dates are currently hard-coded for 2027; " +
-                    "the list needs yearly updates."
-            textSize = 14f
-        })
-
-        setContentView(layout)
     }
 
     private fun scheduleHolidayAlarms() {
 
         val alarmManager =
-            getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            ContextCompat.getSystemService(
+                this,
+                AlarmManager::class.java
+            ) ?: return
 
         HolidayAlarmReceiver.holidays.forEachIndexed { index, holiday ->
 
@@ -127,8 +134,10 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 26) {
 
             val notificationManager =
-                getSystemService(Context.NOTIFICATION_SERVICE)
-                        as NotificationManager
+                ContextCompat.getSystemService(
+                    this,
+                    NotificationManager::class.java
+                ) ?: return
 
             val channel = NotificationChannel(
                 "holiday_alarm",
